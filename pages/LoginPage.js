@@ -9,13 +9,13 @@ export class LoginPage {
     this.error = page.getByTestId('error');
   }
 
-  async goto() {
-    await this.page.goto('/');
-  }
+ async goto() {
+  await this.page.goto('/', { waitUntil: 'commit' });
+}
 
   async login(username, password) {
     await this.username.fill(username);
     await this.password.fill(password);
-    await this.loginButton.click();
+    await this.loginButton.click({ noWaitAfter: true });
   }
 }
