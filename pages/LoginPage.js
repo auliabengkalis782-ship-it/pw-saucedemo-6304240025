@@ -10,7 +10,8 @@ export class LoginPage {
   }
 
  async goto() {
-  await this.page.goto('/', { waitUntil: 'commit' });
+  await this.page.goto('/', { waitUntil: 'domcontentloaded' });
+  await this.username.waitFor({ state: 'visible' });
 }
 
   async login(username, password) {

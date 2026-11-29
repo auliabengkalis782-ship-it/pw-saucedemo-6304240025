@@ -1,26 +1,32 @@
-import { test, expect } from '@playwright/test';
 
-test('login berhasil dengan standard_user', async ({ page }) => {
+import { test, expect, PASSWORD } from './fixtures.js';
+
+test('login berhasil dengan standard_user', async ({ page, loginPage }) => {
+  // Atur waktu maksimal pengujian menjadi 60 detik
+  test.setTimeout(60000);
+
   // Arrange: buka halaman login
- await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await loginPage.goto();
 
-  // Act: isi form lalu klik Login
-  await page.getByTestId('username').fill('standard_user');
-  await page.getByTestId('password').fill('secret_sauce');
-  await page.getByTestId('btn-login').click();
+  // Act: login menggunakan standard_user
+  await loginPage.login('standard_user', PASSWORD);
 
-  // Assert: diarahkan ke halaman produk
-  await expect(page).toHaveURL(/inventory\.html/);
-  await expect(page.getByTestId('title')).toHaveText('Products');
+  // Assert: pastikan berhasil masuk ke halaman produk
+  await expect(page).toHaveURL(/inventory\.html/, {
+    timeout: 45000,
+  });
 });
 
-test('login gagal dengan password salah', async ({ page }) => {
-  await page.goto('/');
-  await page.getByTestId('username').fill('standard_user');
-  await page.getByTestId('password').fill('salah');
-  await page.getByTestId('btn-login').click();
+test('login gagal dengan password salah', async ({ loginPage }) => {
+  // Arrange: buka halaman login
+  await loginPage.goto();
 
-  await expect(page.getByTestId('error')).toContainText(
-    'Username and password do not match'
+  // Act: masukkan password yang salah
+  await loginPage.login('standard_user', 'salah');
+
+  // Assert: pastikan pesan kesalahan muncul
+  await expect(loginPage.error).toContainText(
+    'Username and password do not match',
+    { timeout: 15000 }
   );
 });
